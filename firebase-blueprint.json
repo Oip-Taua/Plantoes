@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "WorkRules": {
+      "title": "WorkRules",
+      "description": "Configuração da jornada ordinária, créditos de plantões e limite diário de folgas.",
+      "type": "object",
+      "properties": {
+        "ordinaryStart": { "type": "string", "maxLength": 5, "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "ordinaryEnd": { "type": "string", "maxLength": 5, "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "ordinaryWeekdays": { "type": "array" },
+        "shift12hStart": { "type": "string", "maxLength": 5, "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "shift12hEnd": { "type": "string", "maxLength": 5, "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "shift12hCredits": { "type": "integer" },
+        "shift24hStart": { "type": "string", "maxLength": 5, "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "shift24hEnd": { "type": "string", "maxLength": 5, "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "shift24hCredits": { "type": "integer" },
+        "maxTimeOffPerDay": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "updatedByName": { "type": "string", "maxLength": 120 }
+      },
+      "required": [
+        "ordinaryStart",
+        "ordinaryEnd",
+        "ordinaryWeekdays",
+        "shift12hStart",
+        "shift12hEnd",
+        "shift12hCredits",
+        "shift24hStart",
+        "shift24hEnd",
+        "shift24hCredits",
+        "maxTimeOffPerDay",
+        "updatedAt",
+        "updatedByUid",
+        "updatedByName"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Registro explícito de administradores autorizados.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "grantedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedByUid", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado do usuário autenticado contendo e-mail e vínculo com integrante.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "user", "pending"], "maxLength": 20 },
+        "officerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "officerId", "createdAt", "updatedAt"]
+    },
+    "EmailInvite": {
+      "title": "EmailInvite",
+      "description": "Vínculo pré-autorizado pelo administrador entre e-mail Google e integrante policial.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 200 },
+        "officerId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["admin", "user"], "maxLength": 20 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "officerId", "role", "createdByUid", "updatedAt"]
+    },
+    "Officer": {
+      "title": "Officer",
+      "description": "Cadastro operacional do policial integrante da equipe e seu saldo de folgas.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "badgeId": { "type": "string", "maxLength": 40 },
+        "roleTitle": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "inactive"], "maxLength": 16 },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "creditsEarned": { "type": "integer" },
+        "creditsUsed": { "type": "integer" },
+        "balance": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "badgeId",
+        "roleTitle",
+        "status",
+        "linkedUid",
+        "creditsEarned",
+        "creditsUsed",
+        "balance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Shift": {
+      "title": "Shift",
+      "description": "Registro de plantão policial realizado com créditos calculados automaticamente.",
+      "type": "object",
+      "properties": {
+        "officerId": { "type": "string", "maxLength": 128 },
+        "officerName": { "type": "string", "maxLength": 120 },
+        "officerBadge": { "type": "string", "maxLength": 40 },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "modality": { "type": "string", "enum": ["12h", "24h"], "maxLength": 8 },
+        "startTime": { "type": "string", "maxLength": 5, "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "endTime": { "type": "string", "maxLength": 5, "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "credits": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "duplicateKey": { "type": "string", "maxLength": 160 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "officerId",
+        "officerName",
+        "officerBadge",
+        "linkedUid",
+        "date",
+        "modality",
+        "startTime",
+        "endTime",
+        "credits",
+        "notes",
+        "duplicateKey",
+        "recordedByUid",
+        "recordedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShiftLock": {
+      "title": "ShiftLock",
+      "description": "Trava transacional para impedir plantões duplicados para o mesmo policial, data e modalidade.",
+      "type": "object",
+      "properties": {
+        "shiftId": { "type": "string", "maxLength": 128 },
+        "officerId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 10 },
+        "modality": { "type": "string", "enum": ["12h", "24h"], "maxLength": 8 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shiftId", "officerId", "date", "modality", "createdAt"]
+    },
+    "TimeOff": {
+      "title": "TimeOff",
+      "description": "Lançamento de folga compensatória utilizada ou programada com rastreabilidade.",
+      "type": "object",
+      "properties": {
+        "officerId": { "type": "string", "maxLength": 128 },
+        "officerName": { "type": "string", "maxLength": 120 },
+        "officerBadge": { "type": "string", "maxLength": 40 },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "startDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startAt": { "type": "string", "format": "date-time" },
+        "daysCount": { "type": "integer" },
+        "dates": { "type": "array" },
+        "reason": { "type": "string", "maxLength": 500 },
+        "originShiftIds": { "type": "array" },
+        "originSummary": { "type": "string", "maxLength": 400 },
+        "adminOverrideNegative": { "type": "boolean" },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "officerId",
+        "officerName",
+        "officerBadge",
+        "linkedUid",
+        "startDate",
+        "startAt",
+        "daysCount",
+        "dates",
+        "reason",
+        "originShiftIds",
+        "originSummary",
+        "adminOverrideNegative",
+        "recordedByUid",
+        "recordedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyTimeOffSlot": {
+      "title": "DailyTimeOffSlot",
+      "description": "Controle diário do limite máximo de 2 policiais em folga compensatória por dia.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "count": { "type": "integer" },
+        "timeOffIds": { "type": "array" },
+        "officerIds": { "type": "array" },
+        "officerNames": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "count", "timeOffIds", "officerIds", "officerNames", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Item consolidado do calendário da equipe (plantões 12h, 24h e folgas programadas).",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["12h", "24h", "folga"], "maxLength": 12 },
+        "sourceId": { "type": "string", "maxLength": 128 },
+        "officerId": { "type": "string", "maxLength": 128 },
+        "officerName": { "type": "string", "maxLength": 120 },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startTime": { "type": "string", "maxLength": 5 },
+        "endTime": { "type": "string", "maxLength": 5 },
+        "creditsOrDays": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "type",
+        "sourceId",
+        "officerId",
+        "officerName",
+        "linkedUid",
+        "date",
+        "startTime",
+        "endTime",
+        "creditsOrDays",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Registro cronológico imutável de auditoria administrativa e operacional.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 40 },
+        "entityType": { "type": "string", "maxLength": 32 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "entityId", "summary", "details", "actorUid", "actorName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/WorkRules" },
+      "description": "Regras de jornada, expediente e compensação de folgas."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Registro de administradores da unidade."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfis de autenticação e vínculos com integrantes."
+    },
+    "/emailInvites/{inviteEmail}": {
+      "schema": { "$ref": "#/entities/EmailInvite" },
+      "description": "Pré-autorizações de e-mail para vínculo automático de policiais."
+    },
+    "/officers/{officerId}": {
+      "schema": { "$ref": "#/entities/Officer" },
+      "description": "Integrantes da equipe policial e seus saldos acumulados."
+    },
+    "/shifts/{shiftId}": {
+      "schema": { "$ref": "#/entities/Shift" },
+      "description": "Plantões realizados de 12h e 24h."
+    },
+    "/shiftLocks/{lockId}": {
+      "schema": { "$ref": "#/entities/ShiftLock" },
+      "description": "Chaves únicas para prevenção de plantões duplicados."
+    },
+    "/timeOffs/{timeOffId}": {
+      "schema": { "$ref": "#/entities/TimeOff" },
+      "description": "Folgas compensatórias lançadas com rastreabilidade."
+    },
+    "/dailyTimeOffSlots/{dateStr}": {
+      "schema": { "$ref": "#/entities/DailyTimeOffSlot" },
+      "description": "Ocupação diária de folgas limitada a 2 policiais por dia."
+    },
+    "/calendarEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Eventos públicos à equipe para visualização do calendário."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Histórico imutável de alterações."
+    }
+  }
+}

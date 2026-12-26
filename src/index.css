@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html, body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "zero" 0;
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  button, input, select, textarea {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  option {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
